@@ -1,0 +1,80 @@
+# =========================================
+#  Visual Studio / IDE
+# =========================================
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.rsuser
+
+# =========================================
+#  Build output  (bin / obj / publish)
+# =========================================
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+[Ll]og/
+[Ll]ogs/
+
+# =========================================
+#  Visual Studio temp / cache files
+# =========================================
+*.vsidx
+*.vspscc
+*.vssscc
+*.cache
+*.dbmdl
+*.dbproj.schemaview
+*.jfm
+*.pfx
+*.publishsettings
+*_wpftmp.csproj
+*_wpftmp.*
+*.tlog
+*.log
+*.svclog
+*.tmp
+*.tmp_proj
+
+# =========================================
+#  NuGet
+# =========================================
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+
+# =========================================
+#  Test results
+# =========================================
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+
+# =========================================
+#  ReSharper / Rider
+# =========================================
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+.idea/
+
+# =========================================
+#  VS Code
+# =========================================
+.vscode/
+
+# =========================================
+#  OS junk
+# =========================================
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
