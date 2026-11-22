@@ -1,9 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
+﻿
+using System;
 using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace LocalShare.Services
 {
@@ -11,46 +12,63 @@ namespace LocalShare.Services
     {
         private readonly Stream source;
         private readonly long size;
-        private readonly IProgress<long>? _progress;
+        private readonly IProgress<long>? progress;
 
-        public ProgressStreamContent(Stream stream, IProgress<long>? progress)
+        public ProgressStreamContent(
+            Stream stream,
+            IProgress<long>? progress = null)
         {
             source = stream;
             size = source.Length - source.Position;
-            this._progress = progress;
+            this.progress = progress;
         }
 
-        private new async Task CopyToAsync(Stream destenation, CancellationToken cancellation)
+        private async Task CopySourceToAsync(
+            Stream destination,
+            CancellationToken cancellationToken)
         {
             byte[] buffer = new byte[81920];
 
-            long portion = 0;
+            long bytesCopied = 0;
             int read;
 
-            while((read = await source.ReadAsync(buffer, cancellation)) > 0)
+            while ((read = await source.ReadAsync(
+                buffer.AsMemory(0, buffer.Length),
+                cancellationToken)) > 0)
             {
-                await destenation.WriteAsync(buffer.AsMemory(0, read), cancellation);
-                portion += read;
-                _progress?.Report(portion);
-            }
+                await destination.WriteAsync(
+                    buffer.AsMemory(0, read),
+                    cancellationToken);
 
-            
+                bytesCopied += read;
+
+                progress?.Report(bytesCopied);
+            }
         }
 
-        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken cancellationToken)
+        protected override Task SerializeToStreamAsync(
+            Stream stream,
+            TransportContext? context)
         {
-            return CopyToAsync(stream, cancellationToken);
+            return CopySourceToAsync(
+                stream,
+                CancellationToken.None);
+        }
+
+        protected override Task SerializeToStreamAsync(
+            Stream stream,
+            TransportContext? context,
+            CancellationToken cancellationToken)
+        {
+            return CopySourceToAsync(
+                stream,
+                cancellationToken);
         }
 
         protected override bool TryComputeLength(out long length)
         {
             length = size;
             return true;
-        }
-
-        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context)
-        {
-            return CopyToAsync(stream, CancellationToken.None);
         }
     }
 }

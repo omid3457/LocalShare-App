@@ -14,6 +14,7 @@
 
     <Window.Resources>
 
+        <!-- Converters -->
         <converters:BooleanToOnlineTextConverter
             x:Key="BooleanToOnlineTextConverter"/>
 
@@ -30,10 +31,9 @@
         <SolidColorBrush x:Key="SuccessBrush" Color="#35C98B"/>
         <SolidColorBrush x:Key="DangerBrush" Color="#EF6464"/>
 
-        <!-- Card -->
+        <!-- General Card -->
         <Style x:Key="CardStyle" TargetType="Border">
-            <Setter Property="Background"
-                    Value="{StaticResource CardBrush}"/>
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
             <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="18"/>
             <Setter Property="Margin" Value="0,0,0,14"/>
@@ -41,8 +41,7 @@
 
         <!-- Primary Button -->
         <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Background"
-                    Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="20,11"/>
@@ -72,14 +71,12 @@
 
         <!-- Device Card -->
         <Style x:Key="DeviceCardStyle" TargetType="Border">
-            <Setter Property="Background"
-                    Value="{StaticResource CardBrush}"/>
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
             <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="16"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush"
-                    Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         </Style>
 
         <!-- Section Header -->
@@ -91,12 +88,11 @@
 
         <!-- Muted Text -->
         <Style x:Key="MutedTextStyle" TargetType="TextBlock">
-            <Setter Property="Foreground"
-                    Value="{StaticResource MutedBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
             <Setter Property="FontSize" Value="12"/>
         </Style>
 
-        <!-- Device Online Status -->
+        <!-- Device Template -->
         <DataTemplate x:Key="DeviceTemplate">
             <Border Style="{StaticResource DeviceCardStyle}">
                 <Grid>
@@ -106,7 +102,6 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Device Icon -->
                     <Border Width="42"
                             Height="42"
                             CornerRadius="9"
@@ -117,7 +112,6 @@
                                    VerticalAlignment="Center"/>
                     </Border>
 
-                    <!-- Device Information -->
                     <StackPanel Grid.Column="1"
                                 Margin="14,0,0,0"
                                 VerticalAlignment="Center">
@@ -129,10 +123,8 @@
                         <TextBlock Text="{Binding IpAddress}"
                                    Style="{StaticResource MutedTextStyle}"
                                    Margin="0,4,0,0"/>
-
                     </StackPanel>
 
-                    <!-- Status -->
                     <StackPanel Grid.Column="2"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
@@ -148,9 +140,7 @@
                                      Converter={StaticResource BooleanToOnlineTextConverter}}"
                                    FontSize="12"
                                    VerticalAlignment="Center"/>
-
                     </StackPanel>
-
                 </Grid>
             </Border>
         </DataTemplate>
@@ -160,46 +150,115 @@
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
 
+                    <!-- File Information -->
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
                         <StackPanel>
                             <TextBlock Text="{Binding FileName}"
-                                       FontWeight="SemiBold"
-                                       FontSize="14"/>
+                                       FontSize="14"
+                                       FontWeight="SemiBold"/>
 
-                            <TextBlock Text="{Binding DeviceName}"
+                            <TextBlock Text="{Binding TransferDeviceName}"
                                        Style="{StaticResource MutedTextStyle}"
-                                       Margin="0,4,0,0"/>
+                                       Margin="0,5,0,0"/>
                         </StackPanel>
 
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding ProgressPercentage,
-                                       StringFormat={}{0:F0}%}"
-                                   Foreground="#8EAEFF"
-                                   FontSize="13"
-                                   VerticalAlignment="Center"/>
+                        <Border Grid.Column="1"
+                                Background="#303D57"
+                                CornerRadius="6"
+                                Padding="9,5"
+                                VerticalAlignment="Center"
+                                Margin="0,0,10,0">
+
+                            <TextBlock Text="{Binding Status}"
+                                       Foreground="#8EAEFF"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"/>
+                        </Border>
+
+                        <Button Grid.Column="2"
+                                Content="Cancel"
+                                Command="{Binding DataContext.CancelTransferCommand,
+                                    RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                CommandParameter="{Binding}"
+                                Style="{StaticResource SecondaryButton}"
+                                Padding="10,6"
+                                VerticalAlignment="Center"/>
                     </Grid>
 
+                    <!-- Direction and Percentage -->
+                    <Grid Margin="0,17,0,0">
+                        <TextBlock Text="{Binding TransferDirection}"
+                                   Style="{StaticResource MutedTextStyle}"/>
+
+                        <TextBlock Text="{Binding ProgressPercentage,
+                                             StringFormat={}{0:F1}%}"
+                                   HorizontalAlignment="Right"
+                                   Foreground="#8EAEFF"
+                                   FontWeight="SemiBold"
+                                   FontSize="13"/>
+                    </Grid>
+
+                    <!-- Progress Bar -->
                     <ProgressBar Value="{Binding ProgressPercentage}"
                                  Maximum="100"
-                                 Height="7"
-                                 Margin="0,13,0,10"
+                                 Height="8"
+                                 Margin="0,9,0,8"
                                  Background="#343B48"
                                  Foreground="{StaticResource AccentBrush}"
                                  BorderThickness="0"/>
 
-                    <Grid>
-                        <TextBlock Text="{Binding TransferStatus}"
-                                   Style="{StaticResource MutedTextStyle}"/>
+                    <!-- Transferred Size -->
+                    <TextBlock Text="{Binding TransferredSize}"
+                               Style="{StaticResource MutedTextStyle}"/>
 
-                        <TextBlock Text="{Binding TransferSpeed}"
-                                   Style="{StaticResource MutedTextStyle}"
-                                   HorizontalAlignment="Right"/>
+                    <!-- Statistics -->
+                    <Grid Margin="0,17,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Text="SPEED"
+                                       Style="{StaticResource MutedTextStyle}"/>
+
+                            <TextBlock Text="{Binding TransferSpeedDisplay}"
+                                       FontWeight="SemiBold"
+                                       Margin="0,5,0,0"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="ELAPSED"
+                                       Style="{StaticResource MutedTextStyle}"/>
+
+                            <TextBlock Text="{Binding ElapsedTimeDisplay}"
+                                       FontWeight="SemiBold"
+                                       Margin="0,5,0,0"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="REMAINING"
+                                       Style="{StaticResource MutedTextStyle}"/>
+
+                            <TextBlock Text="{Binding RemainingTimeDisplay}"
+                                       FontWeight="SemiBold"
+                                       Margin="0,5,0,0"/>
+                        </StackPanel>
                     </Grid>
+
+                    <!-- Error Message -->
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Foreground="{StaticResource DangerBrush}"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               Margin="0,12,0,0"/>
 
                 </StackPanel>
             </Border>
@@ -214,8 +273,7 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- ================= SIDEBAR ================= -->
-
+        <!-- Sidebar -->
         <Border Grid.Column="0"
                 Background="{StaticResource PanelBrush}"
                 BorderBrush="{StaticResource BorderBrush}"
@@ -223,50 +281,21 @@
 
             <DockPanel Margin="22">
 
-                <!-- Sidebar Bottom -->
+                <!-- Sidebar Footer -->
                 <StackPanel DockPanel.Dock="Bottom"
                             Margin="0,0,0,8">
-
-                    <Border Background="#222731"
-                            CornerRadius="8"
-                            Padding="12">
-
-                        <StackPanel>
-
-                            <TextBlock Text="Connection Status"
-                                       FontWeight="SemiBold"
-                                       FontSize="12"/>
-
-                            <StackPanel Orientation="Horizontal"
-                                        Margin="0,8,0,0">
-
-                                <Ellipse Width="8"
-                                         Height="8"
-                                         Fill="{Binding IsNetworkConnected,
-                                             Converter={StaticResource BooleanToStatusBrushConverter}}"
-                                         VerticalAlignment="Center"/>
-
-                                <TextBlock Text="{Binding NetworkStatus}"
-                                           Style="{StaticResource MutedTextStyle}"
-                                           Margin="8,0,0,0"/>
-
-                            </StackPanel>
-
-                        </StackPanel>
-                    </Border>
 
                     <TextBlock Text="LocalShare"
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="11"
                                Margin="0,15,0,0"
                                HorizontalAlignment="Center"/>
-
                 </StackPanel>
 
-                <!-- Sidebar Top -->
+                <!-- Sidebar Content -->
                 <StackPanel>
 
-                    <!-- Application Logo -->
+                    <!-- Logo -->
                     <StackPanel Orientation="Horizontal"
                                 Margin="0,8,0,35">
 
@@ -286,7 +315,6 @@
                                    FontSize="21"
                                    FontWeight="Bold"
                                    Margin="12,4,0,0"/>
-
                     </StackPanel>
 
                     <!-- Local Device -->
@@ -297,39 +325,19 @@
                                Margin="0,0,0,12"/>
 
                     <Border Style="{StaticResource CardStyle}">
-
                         <StackPanel>
-
-                            <TextBlock Text="{Binding LocalDevice.DeviceName}"
+                            <TextBlock Text="This computer"
                                        FontWeight="SemiBold"
                                        FontSize="14"/>
 
-                            <TextBlock Text="{Binding LocalDevice.IpAddress}"
-                                       Foreground="#8EAEFF"
+                            <TextBlock Text="Local network device"
+                                       Foreground="{StaticResource MutedBrush}"
                                        FontSize="12"
                                        Margin="0,8,0,3"/>
-
-                            <StackPanel Orientation="Horizontal"
-                                        Margin="0,12,0,0">
-
-                                <Ellipse Width="8"
-                                         Height="8"
-                                         Fill="{Binding IsNetworkConnected,
-                                             Converter={StaticResource BooleanToStatusBrushConverter}}"
-                                         VerticalAlignment="Center"/>
-
-                                <TextBlock Text="{Binding NetworkStatus}"
-                                           Foreground="{StaticResource MutedBrush}"
-                                           FontSize="12"
-                                           Margin="7,0,0,0"/>
-
-                            </StackPanel>
-
                         </StackPanel>
-
                     </Border>
 
-                    <!-- Network Section -->
+                    <!-- Network -->
                     <TextBlock Text="NETWORK"
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="11"
@@ -337,10 +345,10 @@
                                Margin="0,18,0,12"/>
 
                     <Button Content="↻   Refresh Devices"
-                            Command="{Binding RefreshDevicesCommand}"
                             Style="{StaticResource SecondaryButton}"
                             HorizontalContentAlignment="Left"
-                            Padding="12,10" Click="Button_Click"/>
+                            Padding="12,10"
+                            Click="Button_Click"/>
 
                     <TextBlock Text="DISCOVERY"
                                Foreground="{StaticResource MutedBrush}"
@@ -348,29 +356,15 @@
                                FontWeight="Bold"
                                Margin="0,25,0,12"/>
 
-                    <StackPanel Orientation="Horizontal">
-
-                        <Ellipse Width="8"
-                                 Height="8"
-                                 Fill="{Binding IsDiscoveryRunning,
-                                     Converter={StaticResource BooleanToStatusBrushConverter}}"
-                                 VerticalAlignment="Center"/>
-
-                        <TextBlock Text="{Binding DiscoveryStatus}"
-                                   FontSize="12"
-                                   Foreground="{StaticResource MutedBrush}"
-                                   Margin="8,0,0,0"/>
-
-                    </StackPanel>
-
+                    <TextBlock Text="Discover devices on your network"
+                               FontSize="12"
+                               Foreground="{StaticResource MutedBrush}"
+                               TextWrapping="Wrap"/>
                 </StackPanel>
-
             </DockPanel>
-
         </Border>
 
-        <!-- ================= MAIN CONTENT ================= -->
-
+        <!-- Main Content -->
         <ScrollViewer Grid.Column="1"
                       VerticalScrollBarVisibility="Auto">
 
@@ -387,11 +381,9 @@
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="13"
                                Margin="0,7,0,0"/>
-
                 </StackPanel>
 
-                <!-- ================= DEVICES ================= -->
-
+                <!-- Available Devices -->
                 <DockPanel Margin="0,0,0,14">
 
                     <TextBlock Text="Available Devices"
@@ -399,27 +391,17 @@
                                DockPanel.Dock="Left"/>
 
                     <TextBlock Text="{Binding Devices.Count,
-                                     StringFormat={}{0} devices found}"
+                                         StringFormat={}{0} devices found}"
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="12"
                                VerticalAlignment="Center"
                                HorizontalAlignment="Right"/>
-
                 </DockPanel>
 
-                <!-- Dynamic Device List -->
                 <ItemsControl ItemsSource="{Binding Devices}"
-                              ItemTemplate="{StaticResource DeviceTemplate}">
+                              ItemTemplate="{StaticResource DeviceTemplate}"/>
 
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-
-                </ItemsControl>
-
-                <!-- Empty Device List -->
+                <!-- Empty Devices -->
                 <Border Background="#1B1F27"
                         CornerRadius="10"
                         Padding="25"
@@ -427,14 +409,12 @@
 
                     <Border.Style>
                         <Style TargetType="Border">
-                            <Setter Property="Visibility"
-                                    Value="Collapsed"/>
+                            <Setter Property="Visibility" Value="Collapsed"/>
 
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Devices.Count}"
                                              Value="0">
-                                    <Setter Property="Visibility"
-                                            Value="Visible"/>
+                                    <Setter Property="Visibility" Value="Visible"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -458,22 +438,18 @@
                                    TextAlignment="Center"
                                    TextWrapping="Wrap"
                                    Margin="0,7,0,0"/>
-
                     </StackPanel>
-
                 </Border>
 
-                <!-- ================= FILE SELECTION ================= -->
-
+                <!-- File Selection -->
                 <TextBlock Text="Send a File"
                            Style="{StaticResource SectionHeaderStyle}"
                            Margin="0,12,0,14"/>
 
                 <Border Style="{StaticResource CardStyle}">
-
                     <StackPanel>
 
-                        <!-- File Selection Area -->
+                        <!-- Browse Area -->
                         <Border Background="#191E27"
                                 BorderBrush="#414B5C"
                                 BorderThickness="1"
@@ -502,14 +478,11 @@
                                         Command="{Binding BrowseFileCommand}"
                                         Style="{StaticResource PrimaryButton}"
                                         HorizontalAlignment="Center"/>
-
                             </StackPanel>
-
                         </Border>
 
                         <!-- Selected File -->
                         <Grid Margin="0,18,0,0">
-
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
@@ -521,24 +494,20 @@
                                            FontSize="11"
                                            Foreground="{StaticResource MutedBrush}"/>
 
-                                <TextBlock Text="{Binding SelectedFileName,
-                                             TargetNullValue=No file selected}"
+                                <TextBlock Text="{Binding SelectedFileName}"
                                            FontSize="13"
                                            Margin="0,4,0,0"/>
 
                                 <TextBlock Text="{Binding SelectedFileSize}"
                                            Style="{StaticResource MutedTextStyle}"
                                            Margin="0,3,0,0"/>
-
                             </StackPanel>
 
                             <Button Grid.Column="1"
                                     Content="Send File  →"
                                     Command="{Binding SendFileCommand}"
-                                    IsEnabled="{Binding CanSendFile}"
                                     Style="{StaticResource PrimaryButton}"
                                     VerticalAlignment="Center"/>
-
                         </Grid>
 
                         <!-- Recipient -->
@@ -554,19 +523,15 @@
                                       SelectedItem="{Binding SelectedDevice}"
                                       DisplayMemberPath="DeviceName"
                                       Background="#303744"
-                                      Foreground="White"
+                                      Foreground="#FF131212"
                                       Padding="8"
                                       BorderThickness="0"
-                                      IsEnabled="{Binding HasAvailableDevices}"/>
-
+                                      />
                         </StackPanel>
-
                     </StackPanel>
-
                 </Border>
 
-                <!-- ================= TRANSFERS ================= -->
-
+                <!-- Transfers Header -->
                 <DockPanel Margin="0,8,0,14">
 
                     <TextBlock Text="Transfers"
@@ -574,14 +539,13 @@
                                DockPanel.Dock="Left"/>
 
                     <TextBlock Text="{Binding Transfers.Count,
-                                     StringFormat={}{0} transfers}"
+                                         StringFormat={}{0} transfers}"
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="12"
                                VerticalAlignment="Center"/>
-
                 </DockPanel>
 
-                <!-- Dynamic Transfer List -->
+                <!-- Transfer List -->
                 <ItemsControl ItemsSource="{Binding Transfers}"
                               ItemTemplate="{StaticResource TransferTemplate}"/>
 
@@ -592,14 +556,12 @@
 
                     <Border.Style>
                         <Style TargetType="Border">
-                            <Setter Property="Visibility"
-                                    Value="Collapsed"/>
+                            <Setter Property="Visibility" Value="Collapsed"/>
 
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Transfers.Count}"
                                              Value="0">
-                                    <Setter Property="Visibility"
-                                            Value="Visible"/>
+                                    <Setter Property="Visibility" Value="Visible"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -617,15 +579,10 @@
                                    Foreground="{StaticResource MutedBrush}"
                                    HorizontalAlignment="Center"
                                    Margin="0,6,0,0"/>
-
                     </StackPanel>
-
                 </Border>
 
             </StackPanel>
-
         </ScrollViewer>
-
     </Grid>
-
 </Window>
