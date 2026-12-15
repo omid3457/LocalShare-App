@@ -93,7 +93,7 @@ An internet connection is not required for file transfers once the local network
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/LocalShare.git
+git clone https://github.com/omid3457/LocalShare.git
 ```
 
 ### Open the Project
