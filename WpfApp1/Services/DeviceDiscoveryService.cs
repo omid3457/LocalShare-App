@@ -128,7 +128,7 @@ namespace LocalShare.Services
 
                 lock (devicesLock)
                 {
-                    return devices.Values.ToList();
+                    return [.. devices.Values];
                 }
             }
             finally

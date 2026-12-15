@@ -1,18 +1,7 @@
 ﻿using LocalShare.Models;
 using LocalShare.Services;
 using LocalShare.ViewModels;
-using Microsoft.Win32;
-using System.Net;
-using System.Text;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace LocalShare
 {
@@ -24,7 +13,7 @@ namespace LocalShare
         private readonly DeviceDiscoveryService discoveryService = new();
         private readonly MainViewModel viewModel = new();
 
-        private readonly CancellationTokenSource ctc = new();
+        private bool isDiscovering;
 
         public MainWindow()
         {
@@ -32,39 +21,87 @@ namespace LocalShare
             DataContext = viewModel;
         }
 
-
         private async void Button_Click(object sender, RoutedEventArgs e)
         {
+            if (isDiscovering)
+                return;
 
+            // Validate the timeout entered by the user.
+            if (!int.TryParse(TimeoutTextBox.Text, out int timeout) ||
+                timeout < 1 || timeout > 300)
+            {
+                MessageBox.Show(
+                    "Please enter a timeout between 1 and 300 seconds.",
+                    "Invalid Timeout",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
+            try
+            {
+                isDiscovering = true;
+
+                // Show the discovery state and prevent another search from starting.
+                RefreshButton.IsEnabled = false;
+                RefreshButton.Content = "Discovering...";
+                TimeoutTextBox.IsEnabled = false;
+                DiscoveryPanel.Visibility = Visibility.Visible;
+                EmptyDevicesPanel.Visibility = Visibility.Collapsed;
+                DiscoveryStatusText.Text =
+                    $"Listening for devices for up to {timeout} seconds...";
+
+                // Clear only the device list. Do not erase transfer history.
+                viewModel.Devices.Clear();
+                viewModel.SelectedDevice = null;
+
+                var devices = await discoveryService.DiscoverDevicesAsync(
+                    TimeSpan.FromSeconds(timeout));
+
+                foreach (var device in devices)
+                {
+                    viewModel.Devices.Add(device);
+                }
+
+                if (devices.Count > 0)
+                {
+                    viewModel.SelectedDevice = devices[0];
+                }
+                else
+                {
+                    EmptyDevicesPanel.Visibility = Visibility.Visible;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Device Discovery Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+
+                if (viewModel.Devices.Count == 0)
+                    EmptyDevicesPanel.Visibility = Visibility.Visible;
+            }
+            finally
+            {
+                // Restore the controls regardless of success or failure.
+                isDiscovering = false;
+                RefreshButton.IsEnabled = true;
+                RefreshButton.Content = "↻   Refresh Devices";
+                TimeoutTextBox.IsEnabled = true;
+                DiscoveryPanel.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
+        {
             HttpTransferServer server = new();
-            HttpTransferClient client = new();
 
             await server.StartAsync();
 
             await discoveryService.StartListeningAsync(server.Port);
-
-            var devices = await discoveryService.DiscoverDevicesAsync(
-                TimeSpan.FromSeconds(10));
-
-            if (devices.Count == 0)
-            {
-                MessageBox.Show("No devices found.");
-                return;
-            }
-
-            foreach (var device in devices)
-            {
-                viewModel.Devices.Add(device);
-            }
-
-            viewModel.SelectedDevice = devices[0];
-
-            MessageBox.Show(devices[0].DeviceName);
-        }
-
-        private void Button_Click_1(object sender, RoutedEventArgs e)
-        {
-            ctc.Cancel();
         }
     }
 }

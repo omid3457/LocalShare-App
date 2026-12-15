@@ -45,6 +45,8 @@ namespace LocalShare.ViewModels
                 && File.Exists(SelectedFilePath);
         }
 
+        public void ClearAll() => Devices.Clear();
+
         [RelayCommand]
         private void BrowseFile()
         {
@@ -91,7 +93,6 @@ namespace LocalShare.ViewModels
                 StartedAt = DateTime.Now
             };
 
-            // Add the card before starting the actual transfer.
             Transfers.Insert(0, transfer);
 
             var cancellationSource = new CancellationTokenSource();
@@ -99,8 +100,6 @@ namespace LocalShare.ViewModels
 
             try
             {
-                // Progress<T> captures the current UI synchronization context.
-                // Each reporter updates only its own transfer.
                 IProgress<TransferProgress> progress =
                     new Progress<TransferProgress>(transfer.UpdateProgress);
 

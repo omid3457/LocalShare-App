@@ -34,7 +34,6 @@ namespace LocalShare.Services
 
             var stopwatch = new Stopwatch();
 
-            // Runs synchronously on the reporting thread.
             var streamProgress = new InlineProgress<long>(bytesSent =>
             {
                 TimeSpan elapsed = stopwatch.Elapsed;
